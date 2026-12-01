@@ -1,6 +1,18 @@
-node_modules/
-data/
+# Python / AI voice agent
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 .env
 .env.local
 *.log
+
+# Local data & generated audio
+data/
+backend/data/*.db
+backend/data/*.db-*
+backend/data/*.mp3
+backend/data/*.wav
+
+# OS noise
 .DS_Store
