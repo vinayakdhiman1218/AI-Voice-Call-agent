@@ -16,3 +16,7 @@ backend/data/*.wav
 
 # OS noise
 .DS_Store
+.vercel
+.env
+.env.local
+.env.production.local

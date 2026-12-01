@@ -7,6 +7,9 @@ transcript and duration is stored in SQLite and shown in the dashboard.
 
 No cloud APIs, no API keys, no subscriptions.
 
+A hosted version for Vercel is included as well (browser speech + Gemini free
+tier, no key in the page); see [Hosted demo on Vercel](#hosted-demo-on-vercel).
+
 ```
 Browser mic ──► 16 kHz PCM ──► faster-whisper ──► Ollama ──► Edge TTS ──► speaker
                                     │                        │
@@ -39,7 +42,7 @@ cd "/Users/vinayakdhiman/Codes/AI Voice Call agent"
 
 # 1. Python environment (once)
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r backend/requirements.txt
 
 # 2. A small local model (once)
 ollama pull qwen2.5:3b        # ~2 GB; any installed model works
@@ -70,17 +73,82 @@ first installed model from `OLLAMA_FALLBACK_MODELS` (for example
 ## Project layout
 
 ```
-backend/
+backend/           local app: Whisper + Ollama + Edge TTS + SQLite (offline)
   config.py        settings, voice catalogue, defaults, env loading
   database.py      SQLite schema + config / calls / messages / stats
   ai_services.py   faster-whisper, Ollama streaming, Edge TTS, sentence buffer
   main.py          FastAPI app: REST API, /ws/call voice loop, security, static
+  requirements.txt local dependencies
   data/            calls.db (created on first run, git-ignored)
-frontend/
+frontend/          local dashboard served by FastAPI
   index.html       dashboard markup
   app.js           mic capture, VAD, WebSocket call loop, REST UI
   styles.css       hand-written design system (no CDN, no build step)
+web/               hosted dashboard served by Vercel (browser speech + Gemini)
+api/chat.py        Vercel serverless function, stdlib only, keeps the key safe
+vercel.json        static output + security headers
 ```
+
+## Hosted demo on Vercel
+
+Vercel cannot run Ollama, Whisper or WebSockets, so the hosted demo swaps the
+backend for pieces the browser already provides:
+
+| Local app | Hosted demo |
+| --- | --- |
+| faster-whisper | Browser speech recognition (Chrome/Edge/Safari) |
+| Ollama | Gemini free tier via `api/chat.py` |
+| Edge TTS | Browser speech synthesis |
+| SQLite | `localStorage` in your browser |
+
+The live call, transcript, agent settings, history and transcript drawer all
+work the same way. The trade-off: browser speech is not offline, and history is
+per browser rather than per server.
+
+### One-time setup (for the visitor, about a minute)
+
+1. Open the deployment URL.
+2. Scroll to **Agent setup → AI brain**, paste a free Gemini key from
+   <https://aistudio.google.com/apikey> and press **Save key**.
+
+The key is stored in that browser only, and is forwarded to this site's own
+`/api/chat` endpoint, which talks to Google. Nothing else is needed: no build
+step, no dashboard setting, no card.
+
+### Making it work for everyone (optional)
+
+Instead of each visitor bringing a key, the site owner can set one once:
+
+1. Create a free key at <https://aistudio.google.com/apikey>.
+2. Vercel → project → **Settings → Environment Variables** → add
+   `GEMINI_API_KEY` for Production → **Deployments → Redeploy**.
+
+When a server key exists the in-page field can be left empty; requests are then
+served with the server key and the page shows "Site key active".
+
+Optional environment variables: `GEMINI_MODEL` (default `gemini-2.5-flash`, can be
+a comma separated fallback list).
+
+### Project settings
+
+Root Directory must be empty (repository root), framework "Other". `vercel.json`
+sets the static output to `web/` and the security headers, so no dashboard build
+configuration is required.
+
+### Browser support
+
+Speech recognition needs Chrome, Edge or Safari on desktop, and the page must be
+served over HTTPS (all Vercel deployments are). Firefox can read the transcript
+but cannot start a call.
+
+### CLI deploy
+
+```bash
+vercel deploy --prod
+```
+
+`api/chat.py` uses only the Python standard library, so the function installs no
+packages and stays small.
 
 ## How a call works
 

@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# Local AI Voice Calling Agent - Python dependencies
+#
+#   python3.12 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# Python 3.10 - 3.12 is recommended. Python 3.13/3.14 may not have wheels for
+# faster-whisper / ctranslate2 yet.
+# ---------------------------------------------------------------------------
+
+# Web server + realtime
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
+
+# Environment file support (optional but convenient)
+python-dotenv>=1.0.1
+
+# Ollama HTTP client
+httpx>=0.27.0
+
+# Local speech-to-text. The "base" model (~75 MB) downloads on first use.
+faster-whisper>=1.0.3
+
+# Free text-to-speech (no API key, no GPU)
+edge-tts>=6.1.12
+
+# Audio math for PCM conversion
+numpy>=1.26.0
+
+# ---------------------------------------------------------------------------
+# Optional offline TTS fallback (only if you want Piper as a backup)
+#   pip install piper-tts
+#   Then download a voice, e.g.:
+#   https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/amy/medium
+#   and set PIPER_MODEL_PATH in backend/.env
+# ---------------------------------------------------------------------------
+# piper-tts>=1.2.0
