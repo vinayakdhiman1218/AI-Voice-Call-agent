@@ -1,4 +1,4 @@
-# VoxDesk — local-first AI voice calling agent
+# VoxDesk — local-first AI voice calling agent UNDER DEVELOPMENT
 
 A complete, working voice agent that runs entirely on your machine. Talk into
 your browser microphone, and a local Whisper model transcribes you, a local
